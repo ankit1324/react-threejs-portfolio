@@ -112,18 +112,40 @@ export const MATERIALS = [
   { code: "M-10", name: "AI agents · Claude Code", type: "Tooling", usedIn: "claude-delegate, Cuewell" },
 ];
 
-export const GENERAL_NOTES = [
-  "Over the last few years I’ve worked across mobile, web and cloud stacks, turning early ideas into production-ready products.",
-  "Workflow: reusable UI systems, clean API contracts, strong release discipline.",
-  "I care about architecture and code quality — and shipping features users notice immediately.",
+export const GENERAL_NOTES = ["mobile, web & cloud: idea to production"];
+
+// Certificates shown on A-300, by title, in this order, with the short stamp labels.
+const RECORD_CERTIFICATES = [
+  { title: "Developing Front-End Apps with React", issuer: "IBM", subject: "React" },
+  { title: "DGCA Certified Category 1 RotorcraftPilot Licence", issuer: "DGCA", subject: "Rotorcraft pilot" },
+  {
+    title: "Oracle Cloud Data Management 2023 Foundations Associate (1Z0-1105-23)",
+    issuer: "Oracle",
+    subject: "Cloud data mgmt",
+  },
 ];
 
-// Certificates shown on A-300, by title, in this order.
-const RECORD_CERTIFICATES = [
-  "Developing Front-End Apps with React",
-  "DGCA Certified Category 1 RotorcraftPilot Licence",
-  "Oracle Cloud Data Management 2023 Foundations Associate (1Z0-1105-23)",
-];
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+// "Nov. 2024" -> 2024.833, the start of that month. With `isEnd` it returns the end of the month,
+// or of the year for a bare year, so "2020 - 2024" covers all of 2024.
+export const parseMonthYear = (text = "", isEnd = false) => {
+  const year = text.match(/\b(?:19|20)\d{2}\b/);
+  if (!year) return null;
+  const month = MONTHS.findIndex((name) => new RegExp(`\\b${name}`, "i").test(text));
+  const index = month === -1 ? (isEnd ? 12 : 0) : month + (isEnd ? 1 : 0);
+  return Number(year[0]) + index / 12;
+};
+
+// "Sep. 2020 - Feb. 2021" -> { start: 2020.667, end: 2021.167 }; "... - Present" -> end: null.
+export const parseDateRange = (text = "") => {
+  const [from = "", to = ""] = text.split(/\s*[-–—]\s*/);
+  const present = /present|now/i.test(to);
+  return {
+    start: parseMonthYear(from),
+    end: present ? null : parseMonthYear(to || from, true),
+  };
+};
 
 // First sentence of a bullet, without a leading "Label:" such as "Program Credibility:".
 const firstSentence = (text = "") => {
@@ -140,6 +162,7 @@ const splitTitle = (title = "") => {
 };
 
 // Builds the A-300 rows: jobs (01 xx), education (02 xx), certificates (03 xx).
+// Jobs and the degree carry `start`/`end` as fractional years (end null = present) for the timeline.
 export const buildRecord = (jobs = experiences, schools = education, certs = extracurricular) => {
   const rows = [];
 
@@ -149,6 +172,11 @@ export const buildRecord = (jobs = experiences, schools = education, certs = ext
       code: `01 ${String((index + 1) * 10).padStart(2, "0")}`,
       title: company ? `${role} — ${company}` : role,
       detail: `${job.date} · ${firstSentence(job.points?.[0])}`,
+      kind: "job",
+      role,
+      org: company,
+      date: job.date,
+      ...parseDateRange(job.date),
     });
   });
 
@@ -158,17 +186,27 @@ export const buildRecord = (jobs = experiences, schools = education, certs = ext
       code: "02 10",
       title: `${degree.title} — ${degree.company_name}`,
       detail: degree.date,
+      kind: "degree",
+      role: degree.title,
+      org: degree.company_name,
+      date: degree.date,
+      ...parseDateRange(degree.date),
     });
   }
 
-  RECORD_CERTIFICATES.map((title) => certs.find((cert) => cert.title === title))
-    .filter(Boolean)
-    .forEach((cert, index) => {
+  RECORD_CERTIFICATES.map((stamp) => ({ ...stamp, cert: certs.find((cert) => cert.title === stamp.title) }))
+    .filter((stamp) => stamp.cert)
+    .forEach(({ cert, issuer, subject }, index) => {
+      const issued = cert.date.replace(/^Issued:\s*/, "");
       rows.push({
         code: `03 ${String((index + 1) * 10).padStart(2, "0")}`,
         title: cert.title,
-        detail: tidy(`${cert.type} · ${cert.date.replace(/^Issued:\s*/, "")}`),
+        detail: tidy(`${cert.type} · ${issued}`),
         href: cert.credential,
+        kind: "cert",
+        issuer,
+        subject,
+        year: Math.floor(parseMonthYear(issued)) || null,
       });
     });
 
