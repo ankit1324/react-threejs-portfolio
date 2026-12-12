@@ -1,4 +1,4 @@
-/* A-300 record & specs: a construction schedule on a year axis, then stamped approvals. */
+/* A-400 record & specs: a construction schedule on a year axis, then stamped approvals. */
 .record-block { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .record-head { margin: 0; font-weight: 600; }
 

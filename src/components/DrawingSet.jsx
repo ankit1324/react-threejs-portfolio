@@ -18,6 +18,7 @@ import {
   useTypewriter,
   useXray,
 } from "./drawingHooks";
+import OpenSourceSheet from "./sheets/OpenSourceSheet";
 import RecordSheet from "./sheets/RecordSheet";
 import StackSheet from "./sheets/StackSheet";
 import WorkSheet from "./sheets/WorkSheet";
@@ -249,9 +250,10 @@ const Cover = ({ typing }) => (
         <div className="sheet-index-links">
           <a href="#work">A-100 · Selected work</a>
           <a href="#revisions">A-110 · Revision history</a>
-          <a href="#stack">A-200 · Materials schedule</a>
-          <a href="#record">A-300 · Record &amp; specs</a>
-          <a href="#contact">A-400 · Contact</a>
+          <a href="#open-source">A-200 · Open source</a>
+          <a href="#stack">A-300 · Materials schedule</a>
+          <a href="#record">A-400 · Record &amp; specs</a>
+          <a href="#contact">A-500 · Contact</a>
           <a href={resumePdf} target="_blank" rel="noreferrer">
             X-001 · Résumé (PDF) ↓
           </a>
@@ -287,7 +289,7 @@ const Cover = ({ typing }) => (
 const Contact = () => (
   <section id="contact" className="sheet contact">
     <div className="contact-main">
-      <span className="mono caption">SHEET A-400 · CONTACT</span>
+      <span className="mono caption">SHEET A-500 · CONTACT</span>
       <h2 className="display contact-title">
         Let’s draw up <span className="outline">rev 3</span> together.
       </h2>
@@ -352,9 +354,10 @@ const DrawingSet = () => {
           </a>
           <nav className="ds-nav" aria-label="Sheets">
             <a href="#work">A-100 WORK</a>
-            <a href="#stack">A-200 STACK</a>
-            <a href="#record">A-300 RECORD</a>
-            <a href="#contact">A-400 CONTACT</a>
+            <a href="#open-source">A-200 OPEN SOURCE</a>
+            <a href="#stack">A-300 STACK</a>
+            <a href="#record">A-400 RECORD</a>
+            <a href="#contact">A-500 CONTACT</a>
           </nav>
           <button
             type="button"
@@ -378,6 +381,7 @@ const DrawingSet = () => {
         <main id="main" tabIndex={-1}>
           <Cover typing={!reducedMotion} />
           <WorkSheet />
+          <OpenSourceSheet />
           <StackSheet />
           <RecordSheet />
           <Contact />

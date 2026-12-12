@@ -283,7 +283,7 @@
 .tb-sheet { background: var(--ink); color: var(--paper); }
 .tb-sheet .tb-label { color: var(--rule); }
 
-/* tables (A-110, A-200) */
+/* tables (A-110, A-300) */
 .table-title { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; }
 .table-wrap { overflow-x: auto; }
 .t {

@@ -66,15 +66,15 @@ const MaterialGroup = ({ group }) => {
 const StackSheet = () => (
   <section id="stack" className="sheet">
     <SectionTitle
-      number="2"
-      sheet="A-200"
+      number="3"
+      sheet="A-300"
       title="Materials schedule"
       caption="MATERIAL LEGEND · 10 SPECIMENS · NTS"
     />
     <div className="materials-board card" aria-labelledby="materials-key-title">
       <div className="materials-legend-head">
         <div className="materials-legend-title-wrap">
-          <span className="mono caption">A-200 / MATERIAL KEY</span>
+          <span className="mono caption">A-300 / MATERIAL KEY</span>
           <h3 id="materials-key-title" className="materials-legend-title display">Stack legend</h3>
         </div>
         <div className="materials-legend-meta">

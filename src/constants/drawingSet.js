@@ -1,6 +1,7 @@
 // Content for the "drawing set" home page (rev 2).
 // Experience, education and certificates come from ./index.js so there is one source of truth.
 
+import { UPSTREAM_PRS } from "./openSource";
 import { education, experiences, extracurricular } from "./index";
 
 export const ISSUE = {
@@ -105,7 +106,7 @@ export const MATERIALS = [
 
 export const GENERAL_NOTES = ["mobile, web & cloud: idea to production"];
 
-// Certificates shown on A-300, by title, in this order, with the short stamp labels.
+// Certificates shown on A-400, by title, in this order, with the short stamp labels.
 const RECORD_CERTIFICATES = [
   { title: "Developing Front-End Apps with React", issuer: "IBM", subject: "React" },
   { title: "DGCA Certified Category 1 RotorcraftPilot Licence", issuer: "DGCA", subject: "Rotorcraft pilot" },
@@ -152,7 +153,7 @@ const splitTitle = (title = "") => {
   return { role, company: company || "" };
 };
 
-// Builds the A-300 rows: jobs (01 xx), education (02 xx), certificates (03 xx).
+// Builds the A-400 rows: jobs (01 xx), education (02 xx), certificates (03 xx).
 // Jobs and the degree carry `start`/`end` as fractional years (end null = present) for the timeline.
 export const buildRecord = (jobs = experiences, schools = education, certs = extracurricular) => {
   const rows = [];
@@ -213,12 +214,16 @@ export const buildPortfolioContext = () => {
   ];
   const stack = MATERIALS.map((m) => `${m.name} (${m.type}) — used in ${m.usedIn}`);
   const record = buildRecord().map((row) => `${row.title}: ${row.detail}`);
+  const upstream = UPSTREAM_PRS.map(
+    (pr) => `${pr.repo}#${pr.number} (${pr.status === "merged" ? `merged ${pr.date}` : "in review"}): ${pr.title}`,
+  );
 
   return [
     "Ankit Chaudhary, software developer (React Native, full stack), based in Chandigarh, India.",
     `Projects:\n- ${projects.join("\n- ")}`,
     `Stack:\n- ${stack.join("\n- ")}`,
     `Experience, education, certificates:\n- ${record.join("\n- ")}`,
+    `Open-source pull requests to other projects:\n- ${upstream.join("\n- ")}`,
     `Contact: ${CONTACT.email}, ${CONTACT.linkedin}, ${CONTACT.github}.`,
   ].join("\n\n");
 };
