@@ -1,3 +1,3 @@
-import Hero from "./Hero";
+import DrawingSet from "./DrawingSet";
 
-export { Hero };
+export { DrawingSet };

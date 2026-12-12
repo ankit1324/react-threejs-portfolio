@@ -1,0 +1,125 @@
+/* A-200 materials legend: a drawing-set specimen board, not a tabular schedule. */
+.materials-board { min-width: 0; overflow: hidden; }
+
+.materials-legend-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 0.42fr);
+  background: var(--field); border-bottom: 1.5px solid var(--ink);
+}
+.materials-legend-title-wrap { display: flex; flex-direction: column; gap: 8px; padding: 22px 24px 20px; }
+.materials-legend-title { margin: 0; font-size: clamp(32px, 3.7vw, 52px); line-height: 0.88; letter-spacing: -0.03em; }
+.materials-legend-meta {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 20px;
+  padding: 22px 24px 16px; border-left: 1px solid var(--ink);
+}
+.materials-redline { display: inline-block; align-self: flex-end; font-size: 26px; line-height: 0.9; transform: rotate(-4deg); }
+
+.materials-dimension { margin: 0 24px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.materials-groups { display: flex; flex-direction: column; }
+.materials-group + .materials-group { border-top: 1.5px solid var(--ink); }
+.materials-group-head {
+  display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: stretch;
+  min-height: 48px; background: var(--field); border-bottom: 1px solid var(--ink);
+}
+.materials-group-number {
+  display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--ink);
+  font-size: 12px; font-weight: 600;
+}
+.materials-group-title {
+  display: flex; align-items: center; margin: 0; padding: 8px 16px;
+  font-size: 15px; line-height: 1; letter-spacing: 0.08em;
+}
+.materials-group-count {
+  display: flex; align-items: center; padding: 8px 16px; border-left: 1px solid var(--rule);
+  color: var(--muted); font-size: 10px; letter-spacing: 0.08em; white-space: nowrap;
+}
+
+.material-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px;
+  background: var(--ink);
+}
+.material-tile {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr); min-width: 0;
+  background: var(--card);
+}
+.material-swatch { position: relative; min-height: 136px; border-right: 1px solid var(--ink); background-color: var(--field); }
+.material-swatch::after { content: ""; position: absolute; inset: 14px; border: 1px solid var(--ink); }
+.material-info {
+  display: flex; flex-direction: column; justify-content: center; gap: 10px;
+  min-width: 0; padding: 15px 16px;
+}
+.material-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 10px; font-size: 10px; letter-spacing: 0.07em; }
+.material-code { font-weight: 600; }
+.material-type { color: var(--muted); text-align: right; }
+.material-name { margin: 0; font-size: clamp(18px, 1.55vw, 25px); line-height: 0.94; overflow-wrap: anywhere; }
+.material-projects { display: flex; flex-wrap: wrap; gap: 4px; }
+.project-tag {
+  padding: 3px 5px; border: 1px solid var(--rule); background: var(--field); color: var(--muted);
+  font-size: 9px; line-height: 1.2; letter-spacing: 0.01em;
+}
+
+/* Every material receives a distinct construction hatch, using theme tokens only. */
+.material-m-01 .material-swatch {
+  background-image: repeating-linear-gradient(45deg, var(--hatch1) 0 2px, var(--hatch2) 2px 12px);
+}
+.material-m-02 .material-swatch {
+  background-image: radial-gradient(circle at 2px 2px, var(--ink) 0 1px, transparent 1.5px);
+  background-size: 10px 10px;
+}
+.material-m-03 .material-swatch {
+  background-image: repeating-linear-gradient(0deg, transparent 0 10px, var(--hatch1) 10px 12px);
+}
+.material-m-04 .material-swatch {
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0 8px, var(--hatch1) 8px 9px),
+    repeating-linear-gradient(-45deg, transparent 0 8px, var(--hatch1) 8px 9px);
+}
+.material-m-05 .material-swatch { background: var(--ink); }
+.material-m-05 .material-swatch::after { border-color: var(--paper); }
+.material-m-06 .material-swatch {
+  background-image: repeating-linear-gradient(90deg, var(--hatch1) 0 8px, transparent 8px 16px);
+}
+.material-m-07 .material-swatch {
+  background-color: var(--hatch2);
+  background-image:
+    linear-gradient(90deg, var(--hatch1) 50%, transparent 50%),
+    linear-gradient(0deg, var(--hatch1) 50%, transparent 50%);
+  background-size: 18px 18px;
+}
+.material-m-08 .material-swatch {
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 9px, var(--hatch1) 9px 11px),
+    repeating-linear-gradient(90deg, transparent 0 9px, var(--hatch1) 9px 11px);
+}
+.material-m-09 .material-swatch {
+  background-color: var(--hatch2);
+  background-image:
+    linear-gradient(90deg, var(--hatch1) 50%, transparent 50%),
+    linear-gradient(0deg, var(--hatch1) 50%, transparent 50%);
+  background-position: 0 0, 6px 6px;
+  background-size: 12px 12px;
+}
+.material-m-10 .material-swatch {
+  background-image:
+    repeating-linear-gradient(-30deg, transparent 0 7px, var(--hatch1) 7px 9px, transparent 9px 17px),
+    repeating-linear-gradient(30deg, transparent 0 7px, var(--hatch1) 7px 9px, transparent 9px 17px);
+}
+
+@media (max-width: 1100px) {
+  .material-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .materials-legend-head { grid-template-columns: 1fr; }
+  .materials-legend-title-wrap { padding: 18px; }
+  .materials-legend-meta {
+    flex-direction: row; align-items: center; gap: 12px; padding: 12px 18px;
+    border-top: 1px solid var(--ink); border-left: 0;
+  }
+  .materials-redline { font-size: 23px; }
+  .materials-dimension { margin: 0 18px; }
+  .materials-group-head { grid-template-columns: 52px minmax(0, 1fr); }
+  .materials-group-title { padding-left: 12px; font-size: 13px; }
+  .materials-group-count { grid-column: 2; border-top: 1px solid var(--rule); border-left: 0; padding: 6px 12px; }
+  .material-grid { grid-template-columns: 1fr; }
+  .material-swatch { min-height: 116px; }
+}

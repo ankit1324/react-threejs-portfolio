@@ -1,16 +1,7 @@
-import "./App.css";
-import { Hero } from "./components";
-import SplashCursor from "./components/SplashCursor";
+import DrawingSet from "./components/DrawingSet";
 
 function App() {
-  return (
-    <div className="app-shell">
-      <SplashCursor />
-      <main className="relative z-10">
-        <Hero />
-      </main>
-    </div>
-  );
+  return <DrawingSet />;
 }
 
 export default App;
