@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const STORAGE_KEY = "ac-blueprint";
-const SWEEP_MS = 850;
 
 const mediaMatches = (query) =>
   typeof window !== "undefined" && !!window.matchMedia && window.matchMedia(query).matches;
@@ -20,44 +18,95 @@ export const usePrefersReducedMotion = () => {
   return reduced;
 };
 
-const readSavedMode = () => {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
+const LONG_PRESS_MS = 380;
 
-// Paper / blueprint theme. The choice is kept in localStorage; switching plays a short light sweep.
-export const useBlueprintMode = (reducedMotion) => {
-  const [blueprint, setBlueprint] = useState(readSavedMode);
-  const [sweeping, setSweeping] = useState(false);
-  const timer = useRef(null);
-  const toggled = useRef(false);
+// "X-ray" lens: shows the sheet as a blueprint inside a circle that follows the pointer.
+// Hold Shift (or toggle it from the header) with a mouse; long-press and drag on touch screens.
+export const useXray = () => {
+  const [pos, setPos] = useState(null);
+  const [held, setHeld] = useState(false);
+  const [sticky, setSticky] = useState(false);
+  const [touching, setTouching] = useState(false);
+  const frame = useRef(0);
+  const last = useRef(null);
+  const press = useRef(0);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const place = useCallback((x, y) => {
+    last.current = { x, y };
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => setPos({ x, y }));
+  }, []);
 
   useEffect(() => {
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", blueprint ? "#0A2552" : "#E4E9EF");
-    if (!toggled.current) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, blueprint ? "1" : "0");
-    } catch {
-      // Storage can be blocked (private mode); the toggle still works for this visit.
-    }
-  }, [blueprint]);
+    const onMove = (event) => {
+      if (event.pointerType === "mouse") place(event.clientX, event.clientY);
+    };
+    const onKey = (event) => {
+      if (event.key === "Shift") setHeld(event.type === "keydown");
+      if (event.key === "Escape") setSticky(false);
+    };
+    const onBlur = () => setHeld(false);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKey);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKey);
+      window.removeEventListener("blur", onBlur);
+      cancelAnimationFrame(frame.current);
+    };
+  }, [place]);
 
-  const toggle = useCallback(() => {
-    toggled.current = true;
-    setBlueprint((current) => !current);
-    if (reducedMotion) return;
-    clearTimeout(timer.current);
-    setSweeping(true);
-    timer.current = setTimeout(() => setSweeping(false), SWEEP_MS);
-  }, [reducedMotion]);
+  // Touch: a long press opens the lens; dragging then moves it instead of scrolling the page.
+  useEffect(() => {
+    let active = false;
+    const start = (event) => {
+      const touch = event.touches[0];
+      if (!touch || event.touches.length > 1) return;
+      const { clientX, clientY } = touch;
+      clearTimeout(press.current);
+      press.current = setTimeout(() => {
+        active = true;
+        place(clientX, clientY - 70);
+        setTouching(true);
+      }, LONG_PRESS_MS);
+    };
+    const move = (event) => {
+      const touch = event.touches[0];
+      if (!active) {
+        clearTimeout(press.current);
+        return;
+      }
+      event.preventDefault();
+      if (touch) place(touch.clientX, touch.clientY - 70);
+    };
+    const end = () => {
+      clearTimeout(press.current);
+      active = false;
+      setTouching(false);
+    };
+    window.addEventListener("touchstart", start, { passive: true });
+    window.addEventListener("touchmove", move, { passive: false });
+    window.addEventListener("touchend", end);
+    window.addEventListener("touchcancel", end);
+    return () => {
+      clearTimeout(press.current);
+      window.removeEventListener("touchstart", start);
+      window.removeEventListener("touchmove", move);
+      window.removeEventListener("touchend", end);
+      window.removeEventListener("touchcancel", end);
+    };
+  }, [place]);
 
-  return { blueprint, sweeping, toggle };
+  const toggleSticky = useCallback(() => {
+    setSticky((value) => !value);
+    if (!last.current) place(window.innerWidth / 2, window.innerHeight / 2);
+  }, [place]);
+
+  const on = (held || sticky || touching) && !!pos;
+  return { lens: on ? pos : null, sticky, toggleSticky };
 };
 
 const istTime = () => {

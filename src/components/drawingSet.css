@@ -1,17 +1,5 @@
 /* Drawing set, rev 2: an engineering drawing sheet with a paper and a blueprint theme. */
 
-@property --ink { syntax: "<color>"; inherits: true; initial-value: #0e2148; }
-@property --paper { syntax: "<color>"; inherits: true; initial-value: #eef2f5; }
-@property --muted { syntax: "<color>"; inherits: true; initial-value: #4a5a78; }
-@property --rule { syntax: "<color>"; inherits: true; initial-value: #a9b4c6; }
-@property --card { syntax: "<color>"; inherits: true; initial-value: #f6f8fa; }
-@property --desk { syntax: "<color>"; inherits: true; initial-value: #e4e9ef; }
-@property --red { syntax: "<color>"; inherits: true; initial-value: #c8321f; }
-@property --field { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
-@property --hatch1 { syntax: "<color>"; inherits: true; initial-value: #d5dde7; }
-@property --hatch2 { syntax: "<color>"; inherits: true; initial-value: #e9eef3; }
-@property --grid { syntax: "<color>"; inherits: true; initial-value: rgba(14, 33, 72, 0.055); }
-@property --cross { syntax: "<color>"; inherits: true; initial-value: rgba(200, 50, 31, 0.35); }
 
 .ds-root {
   --ink: #0e2148;
@@ -34,24 +22,8 @@
   line-height: 1.5;
   color: var(--ink);
   background: var(--desk);
-  transition: --ink 0.7s, --paper 0.7s, --muted 0.7s, --rule 0.7s, --card 0.7s, --desk 0.7s, --red 0.7s,
-    --field 0.7s, --hatch1 0.7s, --hatch2 0.7s, --grid 0.7s, --cross 0.7s;
 }
 
-.ds-root.bp {
-  --ink: #eaf1ff;
-  --paper: #133c7c;
-  --muted: #b5c8ea;
-  --rule: #4e73ae;
-  --card: #17468c;
-  --field: #0e3270;
-  --desk: #0a2552;
-  --grid: rgba(234, 241, 255, 0.09);
-  --hatch1: #2b5a9e;
-  --hatch2: #17468c;
-  --red: #ff9f80;
-  --cross: rgba(255, 159, 128, 0.5);
-}
 
 .ds-root a { color: var(--ink); text-decoration: none; transition: color 0.2s; }
 .ds-root a:hover { color: var(--red); }
@@ -106,10 +78,37 @@
   font-size: 11px; letter-spacing: 0.06em; background: var(--ink); color: var(--paper);
 }
 
-.sweep {
-  position: fixed; inset: 0 0 auto; height: 40vh; z-index: 50; pointer-events: none;
-  background: linear-gradient(transparent, rgba(234, 241, 255, 0.28), transparent);
-  animation: sweep 0.8s ease-in both;
+/* X-ray lens. Three blend layers turn what is under them into a blueprint:
+   difference with white inverts it, "color" tints it blue, "lighten" lifts the black to blueprint blue. */
+.xray {
+  position: fixed; z-index: 40; width: 260px; height: 260px; margin: -130px 0 0 -130px;
+  border-radius: 50%; pointer-events: none;
+  animation: lens-open 0.18s ease-out both;
+}
+.xray-invert { background: #fff; mix-blend-mode: difference; }
+.xray-hue { background: #2a5cb3; mix-blend-mode: color; }
+.xray-lift {
+  mix-blend-mode: lighten;
+  background-color: #123a7a;
+  background-image:
+    linear-gradient(rgba(234, 241, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(234, 241, 255, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.xray-ring {
+  z-index: 41;
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 7px rgba(238, 242, 245, 0.85), 0 0 0 8.5px var(--ink),
+    0 24px 50px -12px rgba(14, 33, 72, 0.5), inset 0 0 40px rgba(5, 20, 50, 0.45);
+}
+.xray-label {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); white-space: nowrap;
+  padding: 2px 8px; font-size: 10px; letter-spacing: 0.1em; color: #eaf1ff; border: 1px solid rgba(234, 241, 255, 0.6);
+  background: #0e2f66;
+}
+.xray-on .cross-v, .xray-on .cross-h, .xray-on .cross-label { display: none; }
+@keyframes lens-open { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 720px) {
+  .xray { width: 190px; height: 190px; margin: -95px 0 0 -95px; }
 }
 
 .zones { display: flex; font-size: 11px; color: var(--muted); }
@@ -135,7 +134,9 @@
   border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
   font-size: 12px; font-weight: 600; letter-spacing: 0.06em; cursor: pointer;
 }
-.mode-toggle:hover { color: var(--red); border-color: var(--red); }
+.mode-toggle:hover, .mode-toggle[aria-pressed="true"] { color: var(--red); border-color: var(--red); }
+.key-hint { padding-left: 8px; margin-left: 2px; border-left: 1px solid currentColor; font-weight: 500; opacity: 0.7; }
+@media (hover: none) { .key-hint { display: none; } }
 .mode-toggle svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
 .issue { color: var(--muted); }
 .issue b { color: var(--ink); font-weight: 600; }
@@ -249,7 +250,6 @@
   border-radius: 50%; border: 1.5px solid var(--ink);
   filter: grayscale(1) contrast(1.05);
 }
-.bp .portrait img { filter: grayscale(1) contrast(1.1) brightness(0.95); mix-blend-mode: luminosity; }
 .keynote-tag {
   position: absolute; width: 30px; height: 30px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; font-size: 13px;
@@ -282,7 +282,6 @@
 .tb-half .hand { display: inline-block; font-size: 22px; line-height: 1; }
 .tb-sheet { background: var(--ink); color: var(--paper); }
 .tb-sheet .tb-label { color: var(--rule); }
-.bp .tb-sheet .tb-label { color: var(--field); }
 
 /* tables (A-110, A-200) */
 .table-title { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; }
@@ -329,7 +328,6 @@
 }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes pulse { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; color: var(--red); } }
-@keyframes sweep { from { transform: translateY(-40vh); } to { transform: translateY(110vh); } }
 
 .anim-plot { animation: plot 1.2s cubic-bezier(0.65, 0, 0.35, 1) both; }
 .anim-plot2 { animation: plot 1.2s 0.6s cubic-bezier(0.65, 0, 0.35, 1) both; }

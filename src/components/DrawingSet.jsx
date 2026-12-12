@@ -12,11 +12,11 @@ import {
 } from "../constants/drawingSet";
 import { fetchAskAiResponse, getMissingApiKeyError } from "./askAi";
 import {
-  useBlueprintMode,
   useCrosshair,
   useIstClock,
   usePrefersReducedMotion,
   useTypewriter,
+  useXray,
 } from "./drawingHooks";
 import RecordSheet from "./sheets/RecordSheet";
 import StackSheet from "./sheets/StackSheet";
@@ -317,16 +317,30 @@ const Contact = () => (
 
 const DrawingSet = () => {
   const reducedMotion = usePrefersReducedMotion();
-  const { blueprint, sweeping, toggle } = useBlueprintMode(reducedMotion);
+  const { lens, sticky, toggleSticky } = useXray();
   const clock = useIstClock();
   const { cross, onPointerMove, onPointerLeave } = useCrosshair(!reducedMotion);
 
   return (
-    <div className={`ds-root ${blueprint ? "bp" : ""}`}>
+    <div className={`ds-root ${lens ? "xray-on" : ""}`}>
       <a className="skip-link mono" href="#main">
         Skip to content
       </a>
-      {sweeping && <div className="sweep" aria-hidden="true" />}
+      {lens && (
+        // Separate siblings, not one wrapper: each layer must blend with the page itself.
+        <>
+          {["invert", "hue", "lift", "ring"].map((layer) => (
+            <div
+              key={layer}
+              className={`xray xray-${layer}`}
+              aria-hidden="true"
+              style={{ left: lens.x, top: lens.y }}
+            >
+              {layer === "ring" && <span className="xray-label mono">X-RAY · BLUEPRINT</span>}
+            </div>
+          ))}
+        </>
+      )}
       <div className="paper" onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
         <Crosshair cross={cross} />
         <ZoneStrip position="top" />
@@ -345,14 +359,16 @@ const DrawingSet = () => {
           <button
             type="button"
             className="mode-toggle mono"
-            onClick={toggle}
-            aria-label={blueprint ? "Switch to paper mode" : "Switch to blueprint mode"}
+            onClick={toggleSticky}
+            aria-pressed={sticky}
+            title="Or hold Shift. On a phone, long-press."
           >
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
-              <rect x="3" y="3" width="18" height="18" />
-              <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+              <circle cx="11" cy="11" r="7" />
+              <path d="M16 16l5 5M11 7v8M7 11h8" />
             </svg>
-            {blueprint ? "PAPER MODE" : "BLUEPRINT MODE"}
+            X-RAY
+            <span className="key-hint">HOLD ⇧</span>
           </button>
           <span className="issue">
             <b>{clock} IST</b> · REV {ISSUE.rev} · ISSUED {ISSUE.issued}
