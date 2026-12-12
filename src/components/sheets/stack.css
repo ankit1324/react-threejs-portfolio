@@ -1,4 +1,4 @@
-/* A-200 materials legend: a drawing-set specimen board, not a tabular schedule. */
+/* A-300 materials legend: a drawing-set specimen board, not a tabular schedule. */
 .materials-board { min-width: 0; overflow: hidden; }
 
 .materials-legend-head {
@@ -104,6 +104,12 @@
     repeating-linear-gradient(30deg, transparent 0 7px, var(--hatch1) 7px 9px, transparent 9px 17px);
 }
 
+/* the 3-column grid's ink background shows through empty cells: let the last tile fill its row */
+@media (min-width: 1101px) {
+  .material-grid > .material-tile:last-child:nth-child(3n + 1) { grid-column: span 3; }
+  .material-grid > .material-tile:last-child:nth-child(3n + 2) { grid-column: span 2; }
+}
+
 @media (max-width: 1100px) {
   .material-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -122,4 +128,9 @@
   .materials-group-count { grid-column: 2; border-top: 1px solid var(--rule); border-left: 0; padding: 6px 12px; }
   .material-grid { grid-template-columns: 1fr; }
   .material-swatch { min-height: 116px; }
+}
+
+@media (max-width: 400px) {
+  .material-tile { grid-template-columns: 64px minmax(0, 1fr); }
+  .material-name { font-size: 16px; overflow-wrap: break-word; }
 }

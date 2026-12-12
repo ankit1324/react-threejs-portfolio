@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import profilePhoto from "../assets/pfp.png";
-import { resume as resumePdf } from "../assets";
+import { RESUME } from "../constants/resume";
 import {
   CONTACT,
   ISSUE,
@@ -18,7 +18,9 @@ import {
   useTypewriter,
   useXray,
 } from "./drawingHooks";
+import OpenSourceSheet from "./sheets/OpenSourceSheet";
 import RecordSheet from "./sheets/RecordSheet";
+import ResumeSheet from "./sheets/ResumeSheet";
 import StackSheet from "./sheets/StackSheet";
 import WorkSheet from "./sheets/WorkSheet";
 import { External, RevTriangle } from "./sheets/shared";
@@ -101,7 +103,7 @@ const useRfi = () => {
         setAnswer({
           number,
           question,
-          text: `${error.message} You can also email ${CONTACT.email}.`,
+          text: `${error.message.replace(/[.!?]?$/, ".")} You can also email ${CONTACT.email}.`,
           error: true,
         });
       } finally {
@@ -249,12 +251,11 @@ const Cover = ({ typing }) => (
         <div className="sheet-index-links">
           <a href="#work">A-100 · Selected work</a>
           <a href="#revisions">A-110 · Revision history</a>
-          <a href="#stack">A-200 · Materials schedule</a>
-          <a href="#record">A-300 · Record &amp; specs</a>
-          <a href="#contact">A-400 · Contact</a>
-          <a href={resumePdf} target="_blank" rel="noreferrer">
-            X-001 · Résumé (PDF) ↓
-          </a>
+          <a href="#open-source">A-200 · Open source</a>
+          <a href="#stack">A-300 · Materials schedule</a>
+          <a href="#record">A-400 · Record &amp; specs</a>
+          <a href="#resume">A-410 · Résumé</a>
+          <a href="#contact">A-500 · Contact</a>
         </div>
       </nav>
       <div className="title-block mono">
@@ -287,7 +288,7 @@ const Cover = ({ typing }) => (
 const Contact = () => (
   <section id="contact" className="sheet contact">
     <div className="contact-main">
-      <span className="mono caption">SHEET A-400 · CONTACT</span>
+      <span className="mono caption">SHEET A-500 · CONTACT</span>
       <h2 className="display contact-title">
         Let’s draw up <span className="outline">rev 3</span> together.
       </h2>
@@ -301,7 +302,7 @@ const Contact = () => (
         <External href={CONTACT.linkedin} className="btn">
           LINKEDIN ↗
         </External>
-        <a href={resumePdf} download="AnkitChaudhary.pdf" className="btn">
+        <a href={RESUME.pdf} download={RESUME.fileName} className="btn">
           RÉSUMÉ ↓
         </a>
       </div>
@@ -352,9 +353,11 @@ const DrawingSet = () => {
           </a>
           <nav className="ds-nav" aria-label="Sheets">
             <a href="#work">A-100 WORK</a>
-            <a href="#stack">A-200 STACK</a>
-            <a href="#record">A-300 RECORD</a>
-            <a href="#contact">A-400 CONTACT</a>
+            <a href="#open-source">A-200 OPEN SOURCE</a>
+            <a href="#stack">A-300 STACK</a>
+            <a href="#record">A-400 RECORD</a>
+            <a href="#resume">A-410 RÉSUMÉ</a>
+            <a href="#contact">A-500 CONTACT</a>
           </nav>
           <button
             type="button"
@@ -368,7 +371,7 @@ const DrawingSet = () => {
               <path d="M16 16l5 5M11 7v8M7 11h8" />
             </svg>
             X-RAY
-            <span className="key-hint">HOLD ⇧</span>
+            <span className="key-hint" aria-hidden="true">HOLD ⇧</span>
           </button>
           <span className="issue">
             <b>{clock} IST</b> · REV {ISSUE.rev} · ISSUED {ISSUE.issued}
@@ -378,8 +381,10 @@ const DrawingSet = () => {
         <main id="main" tabIndex={-1}>
           <Cover typing={!reducedMotion} />
           <WorkSheet />
+          <OpenSourceSheet />
           <StackSheet />
           <RecordSheet />
+          <ResumeSheet />
           <Contact />
         </main>
 

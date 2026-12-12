@@ -87,8 +87,8 @@ const RecordSheet = () => {
   return (
     <section id="record" className="sheet">
       <SectionTitle
-        number="3"
-        sheet="A-300"
+        number="4"
+        sheet="A-400"
         title="Record & specs"
         caption="EXPERIENCE · EDUCATION · CERTIFICATES"
       />

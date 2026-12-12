@@ -41,9 +41,17 @@ export const useXray = () => {
     const onMove = (event) => {
       if (event.pointerType === "mouse") place(event.clientX, event.clientY);
     };
+    const typing = (target) =>
+      target instanceof Element && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
     const onKey = (event) => {
-      if (event.key === "Shift") setHeld(event.type === "keydown");
       if (event.key === "Escape") setSticky(false);
+      if (event.key !== "Shift") {
+        // Shift+letter or Shift+Tab is typing or navigating, not a request for the lens.
+        if (event.type === "keydown") setHeld(false);
+        return;
+      }
+      if (event.type === "keyup") setHeld(false);
+      else if (!event.repeat && !typing(event.target)) setHeld(true);
     };
     const onBlur = () => setHeld(false);
     window.addEventListener("pointermove", onMove, { passive: true });
