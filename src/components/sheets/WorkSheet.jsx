@@ -196,6 +196,7 @@ const Detail = ({ detail }) => {
         <p className="detail-summary">{detail.summary}</p>
         <External href={detail.link.href} className="mono text-link">
           {detail.link.label}
+          <span className="visually-hidden"> — {detail.name} (opens in a new tab)</span>
         </External>
       </div>
     </article>

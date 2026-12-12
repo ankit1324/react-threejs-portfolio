@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import profilePhoto from "../assets/pfp.png";
-import { resume as resumePdf } from "../assets";
+import { RESUME } from "../constants/resume";
 import {
   CONTACT,
   ISSUE,
@@ -103,7 +103,7 @@ const useRfi = () => {
         setAnswer({
           number,
           question,
-          text: `${error.message} You can also email ${CONTACT.email}.`,
+          text: `${error.message.replace(/[.!?]?$/, ".")} You can also email ${CONTACT.email}.`,
           error: true,
         });
       } finally {
@@ -302,7 +302,7 @@ const Contact = () => (
         <External href={CONTACT.linkedin} className="btn">
           LINKEDIN ↗
         </External>
-        <a href={resumePdf} download="AnkitChaudhary_Resume_2026.pdf" className="btn">
+        <a href={RESUME.pdf} download={RESUME.fileName} className="btn">
           RÉSUMÉ ↓
         </a>
       </div>
@@ -371,7 +371,7 @@ const DrawingSet = () => {
               <path d="M16 16l5 5M11 7v8M7 11h8" />
             </svg>
             X-RAY
-            <span className="key-hint">HOLD ⇧</span>
+            <span className="key-hint" aria-hidden="true">HOLD ⇧</span>
           </button>
           <span className="issue">
             <b>{clock} IST</b> · REV {ISSUE.rev} · ISSUED {ISSUE.issued}

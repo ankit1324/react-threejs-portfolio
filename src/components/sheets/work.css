@@ -77,7 +77,7 @@
 .detail-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; }
 .detail-name { margin: 0; font-size: clamp(20px, 2vw, 28px); line-height: 1.05; }
 .detail-summary { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
-.detail-body .text-link { padding: 8px 0 4px; }
+.detail-body .text-link { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 0 4px; }
 .detail-body .text-link:hover { border-bottom-color: var(--red); }
 
 /* A-110 compact revision schedule */
@@ -97,7 +97,7 @@
 }
 .rev-meta { display: flex; align-items: baseline; gap: 10px; font-size: 11px; letter-spacing: 0.06em; }
 .rev-current { color: var(--red); font-weight: 600; }
-.rev-link { align-self: flex-start; font-weight: 600; overflow-wrap: anywhere; }
+.rev-link { align-self: flex-start; padding: 6px 0; font-weight: 600; overflow-wrap: anywhere; }
 
 .cloud { animation: draw 2.2s 0.3s ease-in-out both; }
 

@@ -24,6 +24,7 @@ const PinnedPage = () => (
         target="_blank"
         rel="noreferrer"
         aria-label="Open résumé PDF (opens in a new tab)"
+        tabIndex={-1}
       >
         <img
           className="rs-img"
