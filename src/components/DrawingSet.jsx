@@ -20,6 +20,7 @@ import {
 } from "./drawingHooks";
 import OpenSourceSheet from "./sheets/OpenSourceSheet";
 import RecordSheet from "./sheets/RecordSheet";
+import ResumeSheet from "./sheets/ResumeSheet";
 import StackSheet from "./sheets/StackSheet";
 import WorkSheet from "./sheets/WorkSheet";
 import { External, RevTriangle } from "./sheets/shared";
@@ -253,10 +254,8 @@ const Cover = ({ typing }) => (
           <a href="#open-source">A-200 · Open source</a>
           <a href="#stack">A-300 · Materials schedule</a>
           <a href="#record">A-400 · Record &amp; specs</a>
+          <a href="#resume">A-410 · Résumé</a>
           <a href="#contact">A-500 · Contact</a>
-          <a href={resumePdf} target="_blank" rel="noreferrer">
-            X-001 · Résumé (PDF) ↓
-          </a>
         </div>
       </nav>
       <div className="title-block mono">
@@ -303,7 +302,7 @@ const Contact = () => (
         <External href={CONTACT.linkedin} className="btn">
           LINKEDIN ↗
         </External>
-        <a href={resumePdf} download="AnkitChaudhary.pdf" className="btn">
+        <a href={resumePdf} download="AnkitChaudhary_Resume_2026.pdf" className="btn">
           RÉSUMÉ ↓
         </a>
       </div>
@@ -357,6 +356,7 @@ const DrawingSet = () => {
             <a href="#open-source">A-200 OPEN SOURCE</a>
             <a href="#stack">A-300 STACK</a>
             <a href="#record">A-400 RECORD</a>
+            <a href="#resume">A-410 RÉSUMÉ</a>
             <a href="#contact">A-500 CONTACT</a>
           </nav>
           <button
@@ -384,6 +384,7 @@ const DrawingSet = () => {
           <OpenSourceSheet />
           <StackSheet />
           <RecordSheet />
+          <ResumeSheet />
           <Contact />
         </main>
 

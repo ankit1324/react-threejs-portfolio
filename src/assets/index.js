@@ -52,7 +52,7 @@ import financialflowimage from "./FinancialFlowDemonstration.jpg";
 import enterpriseapitester from "./enterpriseapiui.png";
 import vibesocialmedia from "./IMG_0076.jpg";
 
-import resume from "./AnkitChaudhary.pdf";
+import resume from "./AnkitChaudhary_Resume_2026.pdf";
 
 export {
   backend,

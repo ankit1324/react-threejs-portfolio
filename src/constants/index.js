@@ -254,16 +254,28 @@ const designTools = [
 const experiences = [
   {
     title: "Software Engineer - Paramotor Digital Technology",
-    company_name: "Paramotor Digital Technology Pvt. Ltd. , Mumbai",
+    company_name: "Paramotor Digital Technology Pvt. Ltd., Chandigarh",
     icon: wonderland,
     iconBg: "#fff",
     date: "Nov. 2024 - Present",
     points: [
-      "Developed multiple responsive web applications using React and JavaScript, achieving an average Lighthouse performance score of 90+ across projects.",
-      "Implemented advanced state management with Redux and the Context API in React projects, reducing application bugs by 30% and improving code maintainability.",
-      "Deployed and managed AWS infrastructure, utilizing EC2 and other major services for high-traffic applications, maintaining 99.9% uptime while supporting paramotor data projects.",
-      "Established CI/CD pipelines using AWS tools like actions, enabling automated deployments and reducing release time by 60%, streamlining the development-to-production process.",
-      "Designed user interfaces with Figma, creating wireframes and prototypes for multiple projects, reducing design iteration cycles by 25%.",
+      "Architected and maintain fintech applications in React, Next.js and React Native (Expo) serving 10,000+ active users.",
+      "Delivered RewardOn, a B2B rewards platform, across a Next.js client portal, a superadmin dashboard and an Expo mobile app.",
+      "Shipped the Yayyy.shop mobile app on Expo Router with Zustand + MMKV, TanStack Query and Firebase Cloud Messaging push notifications.",
+      "Automated code review with Claude Code agent skills for PR review, pre-PR checks and env-drift detection across 7 repos.",
+      "Engineered a Banking SDK integration with modular, reusable components, reducing third-party dependency issues by 30%.",
+      "Orchestrated CI/CD pipelines using GitHub Actions and AWS, cutting deployment time by 60% and enabling daily releases.",
+      "Deployed on AWS ECS and Elastic Beanstalk with 99.9% uptime under peak loads of 500 concurrent requests, containerized with Docker.",
+    ],
+  },
+  {
+    title: "Software Developer - Development Logics",
+    company_name: "Development Logics, Dharamshala",
+    date: "Oct. 2023 - May 2024",
+    points: [
+      "Developed responsive UI components in React.js, increasing mobile user retention by 25% via improved touch interactions.",
+      "Created REST APIs with Node.js/Express and tuned database queries, reducing average server response time by 200ms.",
+      "Delivered 5 major feature modules in Agile sprints; refactored legacy code, cutting post-deployment bug reports by 15%.",
     ],
   },
   {
