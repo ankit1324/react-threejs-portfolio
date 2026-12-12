@@ -7,6 +7,11 @@
 @property --card { syntax: "<color>"; inherits: true; initial-value: #f6f8fa; }
 @property --desk { syntax: "<color>"; inherits: true; initial-value: #e4e9ef; }
 @property --red { syntax: "<color>"; inherits: true; initial-value: #c8321f; }
+@property --field { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --hatch1 { syntax: "<color>"; inherits: true; initial-value: #d5dde7; }
+@property --hatch2 { syntax: "<color>"; inherits: true; initial-value: #e9eef3; }
+@property --grid { syntax: "<color>"; inherits: true; initial-value: rgba(14, 33, 72, 0.055); }
+@property --cross { syntax: "<color>"; inherits: true; initial-value: rgba(200, 50, 31, 0.35); }
 
 .ds-root {
   --ink: #0e2148;
@@ -29,7 +34,8 @@
   line-height: 1.5;
   color: var(--ink);
   background: var(--desk);
-  transition: --ink 0.7s, --paper 0.7s, --muted 0.7s, --rule 0.7s, --card 0.7s, --desk 0.7s, --red 0.7s;
+  transition: --ink 0.7s, --paper 0.7s, --muted 0.7s, --rule 0.7s, --card 0.7s, --desk 0.7s, --red 0.7s,
+    --field 0.7s, --hatch1 0.7s, --hatch2 0.7s, --grid 0.7s, --cross 0.7s;
 }
 
 .ds-root.bp {
@@ -75,6 +81,7 @@
   padding: 10px 14px; background: var(--ink); color: var(--paper) !important; font-size: 13px;
 }
 .skip-link:focus { top: 12px; }
+.ds-root main:focus { outline: none; }
 
 /* sheet */
 .paper {
@@ -215,7 +222,9 @@
   background: var(--red); color: var(--paper); font-size: 13px; font-weight: 600;
   letter-spacing: 0.06em; cursor: pointer;
 }
-.ds-root .rfi-submit:disabled { cursor: progress; opacity: 0.8; }
+.ds-root .rfi-submit { min-width: 7.5em; }
+.ds-root .rfi-submit[aria-disabled="true"] { cursor: progress; opacity: 0.8; }
+.ds-root .typical button[aria-disabled="true"] { cursor: progress; opacity: 0.6; }
 .rfi-answer { border: 1.5px dashed var(--ink); background: var(--card); animation: rise 0.35s ease-out both; }
 .rfi-answer.is-error { border-color: var(--red); }
 .rfi-answer-head {
@@ -231,7 +240,7 @@
   padding: 10px 12px; border: 1px dashed var(--muted); background: transparent;
   color: var(--ink); font: inherit; cursor: pointer;
 }
-.typical button:hover:not(:disabled) { color: var(--red); border-color: var(--red); }
+.typical button:hover:not([aria-disabled="true"]) { color: var(--red); border-color: var(--red); }
 
 .cover-side { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
 .portrait { position: relative; width: 300px; max-width: 100%; align-self: center; }
@@ -273,6 +282,7 @@
 .tb-half .hand { display: inline-block; font-size: 22px; line-height: 1; }
 .tb-sheet { background: var(--ink); color: var(--paper); }
 .tb-sheet .tb-label { color: var(--rule); }
+.bp .tb-sheet .tb-label { color: var(--field); }
 
 /* work */
 .featured { position: relative; padding: 18px; margin-top: 8px; }
@@ -323,7 +333,7 @@
 .flow-box.dashed { border-style: dashed; }
 .flow-box.gate { border-color: var(--red); color: var(--red); }
 .flow-box.filled { background: var(--ink); color: var(--paper); }
-.flow > span[aria-hidden] { animation: pulse 1.8s infinite; }
+.flow > span[aria-hidden] { animation: pulse 1.8s 4; }
 .flow > span:nth-child(4) { animation-delay: 0.3s; }
 .flow > span:nth-child(6) { animation-delay: 0.6s; }
 
@@ -430,7 +440,7 @@
   .ds-root { --pad: 18px; padding: 10px; }
   .sheet { padding-top: 40px; padding-bottom: 40px; gap: 28px; }
   .ds-header { gap: 4px 16px; }
-  .ds-nav { justify-content: flex-start; gap: 0 16px; order: 3; flex-basis: 100%; }
+  .ds-nav { justify-content: flex-start; gap: 0 16px; flex-basis: 100%; }
   .issue { font-size: 11px; }
   .name { font-stretch: 100%; font-size: 12vw; }
   .cover-redline { justify-content: flex-start; }
@@ -441,7 +451,7 @@
   .featured-name { font-size: 34px; }
   .featured-redline { top: -20px; right: 16px; font-size: 22px; }
   .rfi-row input { font-size: 16px; padding: 16px 12px; }
-  .rfi-submit { padding: 0 14px; }
+  .ds-root .rfi-submit { padding: 0 14px; }
   .sheet-index-links a { min-width: 100%; }
   .sheet-index-links a:nth-last-child(2) { border-bottom: 1px solid var(--rule); }
   .record-code { flex-basis: 100%; }

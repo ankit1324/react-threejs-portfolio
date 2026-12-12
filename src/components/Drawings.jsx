@@ -99,7 +99,11 @@ const WasmDrawing = () => (
 );
 
 const Schematic = () => (
-  <div className="flow mono">
+  <div
+    className="flow mono"
+    role="img"
+    aria-label="Claude Code hands work to agy or codex in a worktree, then a gate checks secrets, tests, lint and review, then it merges"
+  >
     <span className="flow-box solid">Claude Code</span>
     <span aria-hidden="true">→</span>
     <span className="flow-box dashed">

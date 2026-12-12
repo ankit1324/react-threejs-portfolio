@@ -154,9 +154,11 @@ const useRfi = () => {
 
 const RfiForm = ({ typing }) => {
   const [question, setQuestion] = useState("");
+  const [focused, setFocused] = useState(false);
   const { answer, loading, ask } = useRfi();
+  // Stops while the field has focus, so a screen reader reads the full placeholder, not a fragment.
   const placeholder = useTypewriter(RFI_PHRASES, {
-    enabled: typing && question === "",
+    enabled: typing && question === "" && !focused,
     fallback: RFI_FALLBACK_PLACEHOLDER,
   });
 
@@ -165,7 +167,9 @@ const RfiForm = ({ typing }) => {
     ask(question);
   };
 
+  // Buttons stay enabled (aria-disabled) so focus is not lost; useRfi ignores repeats while a request runs.
   const askTypical = (text) => {
+    if (loading) return;
     setQuestion(text);
     ask(text);
   };
@@ -184,9 +188,11 @@ const RfiForm = ({ typing }) => {
             autoComplete="off"
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             placeholder={placeholder}
           />
-          <button type="submit" className="mono rfi-submit" disabled={loading}>
+          <button type="submit" className="mono rfi-submit" aria-disabled={loading}>
             {loading ? "PLOTTING…" : "SUBMIT →"}
           </button>
         </div>
@@ -208,7 +214,12 @@ const RfiForm = ({ typing }) => {
       <div className="typical mono">
         <span>TYPICAL RFIs:</span>
         {TYPICAL_RFIS.map((text) => (
-          <button key={text} type="button" onClick={() => askTypical(text)} disabled={loading}>
+          <button
+            key={text}
+            type="button"
+            onClick={() => askTypical(text)}
+            aria-disabled={loading}
+          >
             {text}
           </button>
         ))}
@@ -443,7 +454,7 @@ const Work = () => (
 
     <div id="revisions" className="revisions">
       <h3 className="mono table-title">A-110 · REVISION HISTORY</h3>
-      <div className="table-wrap card">
+      <div className="table-wrap card" tabIndex={0} role="region" aria-label="A-110 revision history">
         <table className="t">
           <thead>
             <tr>
@@ -483,7 +494,7 @@ const Stack = () => (
       title="Materials schedule"
       caption="EVERY MATERIAL TRACED TO WHERE IT WAS USED"
     />
-    <div className="table-wrap card">
+    <div className="table-wrap card" tabIndex={0} role="region" aria-label="A-200 materials schedule">
       <table className="t">
         <thead>
           <tr>
@@ -584,8 +595,8 @@ const DrawingSet = () => {
 
   return (
     <div className={`ds-root ${blueprint ? "bp" : ""}`}>
-      <a className="skip-link mono" href="#work">
-        Skip to work
+      <a className="skip-link mono" href="#main">
+        Skip to content
       </a>
       {sweeping && <div className="sweep" aria-hidden="true" />}
       <div className="paper" onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
@@ -620,7 +631,7 @@ const DrawingSet = () => {
           </span>
         </header>
 
-        <main>
+        <main id="main" tabIndex={-1}>
           <Cover typing={!reducedMotion} />
           <Work />
           <Stack />
