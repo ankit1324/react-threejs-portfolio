@@ -39,49 +39,40 @@ export const FEATURED = {
   name: "ArchIt",
   sheet: "DETAIL 1 / A-101 · WEB APP · LIVE",
   dimension: "BROWSER · NEXT.JS APP",
-  summary: "Find property on a 3D map, then design the house on it — in your browser.",
-  notes: [
-    "3D property map on MapLibre",
-    "House editor in Three.js",
-    "Auth by Clerk, payments by Razorpay",
-    "Next.js + TypeScript",
-  ],
+  summary: "Pick a 3D plot, design the house in-browser.",
+  notes: ["MapLibre", "Three.js", "Next.js"],
   redline: "new — maps + 3D in one tab",
   link: { label: "OPEN LIVE ↗", href: "https://archit.chaudharyankit.in" },
 };
 
-// `drawing` picks the line drawing rendered in each detail (see Drawings.jsx).
+// `drawing` keys the screenshot metadata rendered in each detail (see WorkSheet.jsx).
 export const DETAILS = [
   {
     name: "Cuewell",
     sheet: "DETAIL 2 / A-102 · DESKTOP",
     drawing: "cuewell",
-    summary:
-      "AI interview practice and prep app for macOS, Windows and Linux, with checksummed releases and an auto-update feed.",
+    summary: "AI interview overlay for macOS, Windows and Linux.",
     link: { label: "DOWNLOAD ↗", href: "https://cuewell.chaudharyankit.in" },
   },
   {
     name: "EchoFrame",
     sheet: "DETAIL 3 / A-103 · ANDROID",
     drawing: "echoframe",
-    summary:
-      "Captures a screenshot with its source app and URL, reads it on-device with ML Kit and files it as a searchable note. No network access at all.",
+    summary: "On-device Android screenshot notes with ML Kit.",
     link: { label: "SOURCE ↗", href: "https://github.com/ankit1324/echoframe" },
   },
   {
     name: "claude-delegate",
     sheet: "DETAIL 4 / A-104 · DEV TOOLING — SCHEMATIC",
     drawing: "schematic",
-    summary:
-      "A Claude Code skill that hands read-heavy and mechanical work to local agent CLIs in isolated git worktrees, then gates the result before merge.",
+    summary: "Worktree task delegation and merge gate for Claude.",
     link: { label: "SOURCE ↗", href: "https://github.com/ankit1324/claude-delegate" },
   },
   {
     name: "game-to-browser",
     sheet: "DETAIL 5 / A-105 · WEBASSEMBLY",
     drawing: "wasm",
-    summary:
-      "Prince of Persia and Endless Sky compiled to WebAssembly — playable in a tab, nothing to install.",
+    summary: "Prince of Persia and Endless Sky in WebAssembly.",
     link: { label: "PLAY ↗", href: "https://ankit1324.github.io/game-to-browser/" },
   },
 ];
