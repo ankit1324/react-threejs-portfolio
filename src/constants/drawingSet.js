@@ -92,15 +92,15 @@ export const REVISIONS = [
 
 export const MATERIALS = [
   { code: "M-01", name: "React Native · Expo", type: "Mobile", usedIn: "Vibe" },
-  { code: "M-02", name: "Kotlin · ML Kit", type: "Android, on-device ML", usedIn: "EchoFrame" },
+  { code: "M-02", name: "Kotlin · ML Kit", type: "Android ML", usedIn: "EchoFrame" },
   { code: "M-03", name: "Next.js · TypeScript", type: "Web", usedIn: "ArchIt" },
-  { code: "M-04", name: "Three.js · MapLibre", type: "3D & maps", usedIn: "ArchIt" },
-  { code: "M-05", name: "React · Redux Toolkit · Tailwind", type: "Web", usedIn: "Paramotor web apps, YouTube Retouch, Tasty-Tornado" },
-  { code: "M-06", name: "Node.js · NestJS", type: "Backend", usedIn: "Vibe, FlixBus Price Finder" },
-  { code: "M-07", name: "AWS · GitHub Actions", type: "Cloud & CI/CD", usedIn: "Paramotor (EC2, deploy pipelines), Vibe (S3)" },
-  { code: "M-08", name: "Clerk · Razorpay", type: "Auth & payments", usedIn: "ArchIt" },
-  { code: "M-09", name: "WebAssembly", type: "Native → web", usedIn: "game-to-browser" },
-  { code: "M-10", name: "AI agents · Claude Code", type: "Tooling", usedIn: "claude-delegate, Cuewell" },
+  { code: "M-04", name: "Three.js · MapLibre", type: "3D maps", usedIn: "ArchIt" },
+  { code: "M-05", name: "React · Redux · Tailwind", type: "Web", usedIn: "Paramotor apps, YouTube Retouch, Tasty-Tornado" },
+  { code: "M-06", name: "Node.js · NestJS", type: "Backend", usedIn: "Vibe, FlixBus Finder" },
+  { code: "M-07", name: "AWS · GitHub Actions", type: "Cloud CI", usedIn: "Paramotor apps, Vibe" },
+  { code: "M-08", name: "Clerk · Razorpay", type: "Auth payments", usedIn: "ArchIt" },
+  { code: "M-09", name: "WebAssembly", type: "Native web", usedIn: "game-to-browser" },
+  { code: "M-10", name: "Agents · Claude Code", type: "Dev tools", usedIn: "claude-delegate, Cuewell" },
 ];
 
 export const GENERAL_NOTES = ["mobile, web & cloud: idea to production"];
