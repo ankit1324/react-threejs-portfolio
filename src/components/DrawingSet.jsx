@@ -95,12 +95,15 @@ const useRfi = () => {
   const [answer, setAnswer] = useState(null);
   const [loading, setLoading] = useState(false);
   const history = useRef([]);
+  // A ref, not the `loading` state, so two clicks in the same frame cannot both start a request.
+  const inFlight = useRef(false);
   const context = useMemo(() => buildPortfolioContext(), []);
 
   const ask = useCallback(
     async (rawQuestion) => {
       const question = rawQuestion.trim();
-      if (!question || loading) return;
+      if (!question || inFlight.current) return;
+      inFlight.current = true;
       const number = String(history.current.filter((m) => m.role === "user").length + 1).padStart(3, "0");
       setLoading(true);
       setAnswer({ number, question, text: "", error: false });
@@ -114,6 +117,7 @@ const useRfi = () => {
           error: true,
         });
         setLoading(false);
+        inFlight.current = false;
         return;
       }
 
@@ -139,9 +143,10 @@ const useRfi = () => {
         });
       } finally {
         setLoading(false);
+        inFlight.current = false;
       }
     },
-    [context, loading],
+    [context],
   );
 
   return { answer, loading, ask };
@@ -598,7 +603,12 @@ const DrawingSet = () => {
             <a href="#record">A-300 RECORD</a>
             <a href="#contact">A-400 CONTACT</a>
           </nav>
-          <button type="button" className="mode-toggle mono" onClick={toggle}>
+          <button
+            type="button"
+            className="mode-toggle mono"
+            onClick={toggle}
+            aria-label={blueprint ? "Switch to paper mode" : "Switch to blueprint mode"}
+          >
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
               <rect x="3" y="3" width="18" height="18" />
               <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />

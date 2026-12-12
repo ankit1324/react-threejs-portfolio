@@ -33,24 +33,24 @@ export const useBlueprintMode = (reducedMotion) => {
   const [blueprint, setBlueprint] = useState(readSavedMode);
   const [sweeping, setSweeping] = useState(false);
   const timer = useRef(null);
+  const toggled = useRef(false);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", blueprint ? "#0A2552" : "#E4E9EF");
+    if (!toggled.current) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, blueprint ? "1" : "0");
+    } catch {
+      // Storage can be blocked (private mode); the toggle still works for this visit.
+    }
   }, [blueprint]);
 
   const toggle = useCallback(() => {
-    setBlueprint((current) => {
-      const next = !current;
-      try {
-        window.localStorage.setItem(STORAGE_KEY, next ? "1" : "0");
-      } catch {
-        // Storage can be blocked (private mode); the toggle still works for this visit.
-      }
-      return next;
-    });
+    toggled.current = true;
+    setBlueprint((current) => !current);
     if (reducedMotion) return;
     clearTimeout(timer.current);
     setSweeping(true);
