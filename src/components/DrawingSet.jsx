@@ -1,23 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import profilePhoto from "../assets/pfp.png";
 import { resume as resumePdf } from "../assets";
 import {
   CONTACT,
-  DETAILS,
-  FEATURED,
-  GENERAL_NOTES,
   ISSUE,
   KEYNOTES,
-  MATERIALS,
-  REVISIONS,
   RFI_FALLBACK_PLACEHOLDER,
   RFI_PHRASES,
   TYPICAL_RFIS,
   buildPortfolioContext,
-  buildRecord,
 } from "../constants/drawingSet";
 import { fetchAskAiResponse, getMissingApiKeyError } from "./askAi";
-import { ArchItDrawing, DETAIL_DRAWINGS } from "./Drawings";
 import {
   useBlueprintMode,
   useCrosshair,
@@ -25,6 +18,10 @@ import {
   usePrefersReducedMotion,
   useTypewriter,
 } from "./drawingHooks";
+import RecordSheet from "./sheets/RecordSheet";
+import StackSheet from "./sheets/StackSheet";
+import WorkSheet from "./sheets/WorkSheet";
+import { External, RevTriangle } from "./sheets/shared";
 import "./drawingSet.css";
 
 const ZONES = ["1", "2", "3", "4", "5", "6", "7", "8"];
@@ -34,34 +31,6 @@ const ZoneStrip = ({ position }) => (
     {ZONES.map((zone) => (
       <span key={zone}>{zone}</span>
     ))}
-  </div>
-);
-
-const RevTriangle = ({ size = 28, className = "" }) => (
-  <svg
-    aria-hidden="true"
-    className={`rev-tri ${className}`}
-    width={size}
-    height={(size * 25) / 28}
-    viewBox="0 0 28 25"
-  >
-    <path d="M14 2 L26 23 H2 Z" />
-    <text x="14" y="20" textAnchor="middle">
-      {ISSUE.rev}
-    </text>
-  </svg>
-);
-
-const SectionTitle = ({ number, sheet, title, caption }) => (
-  <div className="section-title">
-    <div className="bubble mono" aria-hidden="true">
-      <span>{number}</span>
-      <span>{sheet}</span>
-    </div>
-    <div className="section-heading">
-      <h2 className="display">{title}</h2>
-      <span className="mono caption">{caption}</span>
-    </div>
   </div>
 );
 
@@ -83,12 +52,6 @@ const Crosshair = ({ cross }) => {
     </>
   );
 };
-
-const External = ({ href, className, children }) => (
-  <a href={href} className={className} target="_blank" rel="noreferrer">
-    {children}
-  </a>
-);
 
 // "Request for information": a one-question form answered by Gemini.
 const useRfi = () => {
@@ -321,241 +284,6 @@ const Cover = ({ typing }) => (
   </section>
 );
 
-const CLOUD_INSET = 18;
-
-// Scalloped "revision cloud" path around a w×h box, inset so the bumps fall in the padding.
-export const cloudPath = (w, h, inset = CLOUD_INSET, bump = Math.max(12, Math.min(22, w / 28))) => {
-  const x0 = inset;
-  const y0 = inset;
-  const width = Math.max(w - inset * 2, bump);
-  const height = Math.max(h - inset * 2, bump);
-  const across = Math.max(1, Math.round(width / (bump * 2)));
-  const down = Math.max(1, Math.round(height / (bump * 2)));
-  const sx = width / across;
-  const sy = height / down;
-  const rise = bump * 0.8;
-  const side = (count, arc) => Array.from({ length: count }, () => arc).join(" ");
-  return [
-    `M${x0} ${y0}`,
-    side(across, `a${sx / 2} ${rise} 0 0 1 ${sx} 0`),
-    side(down, `a${rise} ${sy / 2} 0 0 1 0 ${sy}`),
-    side(across, `a${sx / 2} ${rise} 0 0 1 ${-sx} 0`),
-    side(down, `a${rise} ${sy / 2} 0 0 1 0 ${-sy}`),
-    "Z",
-  ].join(" ");
-};
-
-const useElementSize = () => {
-  const ref = useRef(null);
-  const [size, setSize] = useState(null);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node || typeof ResizeObserver === "undefined") return undefined;
-    // offsetWidth/Height include the padding the cloud is drawn in; contentRect would not.
-    const observer = new ResizeObserver(() => {
-      setSize({ w: node.offsetWidth, h: node.offsetHeight });
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  return [ref, size];
-};
-
-const Featured = () => {
-  const [ref, size] = useElementSize();
-  return (
-    <div className="featured" ref={ref}>
-      {size && (
-        <svg
-          className="cloud-svg"
-          aria-hidden="true"
-          viewBox={`0 0 ${size.w} ${size.h}`}
-          width={size.w}
-          height={size.h}
-        >
-          <path className="cloud" pathLength="1" d={cloudPath(size.w, size.h)} />
-        </svg>
-      )}
-      <article className="featured-card card">
-        <div className="featured-visual">
-          <div className="dimension small mono" aria-hidden="true">
-            <span className="tick" />
-            <span className="rule" />
-            <span className="dim-label">{FEATURED.dimension}</span>
-            <span className="rule" />
-            <span className="tick" />
-          </div>
-          <div className="drawing-frame wide">
-            <ArchItDrawing />
-          </div>
-        </div>
-        <div className="featured-text">
-          <span className="mono caption">{FEATURED.sheet}</span>
-          <h3 className="display featured-name">{FEATURED.name}</h3>
-          <p className="featured-summary">{FEATURED.summary}</p>
-          <div className="notes mono">
-            <span className="notes-head">GENERAL NOTES</span>
-            {FEATURED.notes.map((note, index) => (
-              <span key={note}>
-                {index + 1}. {note}
-              </span>
-            ))}
-          </div>
-          <External href={FEATURED.link.href} className="mono btn btn-filled">
-            {FEATURED.link.label}
-          </External>
-        </div>
-      </article>
-      <span className="hand red featured-redline anim-scroll-write" aria-hidden="true">
-        {FEATURED.redline}
-      </span>
-    </div>
-  );
-};
-
-const Detail = ({ detail }) => {
-  const Drawing = DETAIL_DRAWINGS[detail.drawing];
-  return (
-    <article className="detail card">
-      <div className="detail-head mono">
-        <span>{detail.sheet}</span>
-        <RevTriangle size={24} className="anim-scroll-tri" />
-      </div>
-      <div className={`drawing-frame ${detail.drawing === "schematic" ? "schematic" : ""}`}>
-        {Drawing && <Drawing />}
-      </div>
-      <div className="detail-body">
-        <h3 className="display detail-name">{detail.name}</h3>
-        <p>{detail.summary}</p>
-        <External href={detail.link.href} className="mono text-link">
-          {detail.link.label}
-        </External>
-      </div>
-    </article>
-  );
-};
-
-const Work = () => (
-  <section id="work" className="sheet">
-    <SectionTitle
-      number="1"
-      sheet="A-100"
-      title="Selected work"
-      caption="SCALE: NOT TO SCALE · 5 NEW IN REV 2"
-    />
-    <Featured />
-    <div className="details">
-      {DETAILS.map((detail) => (
-        <Detail key={detail.name} detail={detail} />
-      ))}
-    </div>
-
-    <div id="revisions" className="revisions">
-      <h3 className="mono table-title">A-110 · REVISION HISTORY</h3>
-      <div className="table-wrap card" tabIndex={0} role="region" aria-label="A-110 revision history">
-        <table className="t">
-          <thead>
-            <tr>
-              <th scope="col" style={{ width: "8%" }}>REV</th>
-              <th scope="col" style={{ width: "12%" }}>DATE</th>
-              <th scope="col" style={{ width: "26%" }}>PROJECT</th>
-              <th scope="col" style={{ width: "46%" }}>DESCRIPTION</th>
-              <th scope="col" style={{ width: "8%" }}>BY</th>
-            </tr>
-          </thead>
-          <tbody>
-            {REVISIONS.map((row) => (
-              <tr key={row.name}>
-                <td className={row.rev === ISSUE.rev ? "rev-current" : ""}>
-                  {row.rev === ISSUE.rev ? `△${row.rev}` : row.rev}
-                </td>
-                <td>{row.date}</td>
-                <th scope="row">
-                  <External href={row.href}>{row.name} ↗</External>
-                </th>
-                <td>{row.note}</td>
-                <td>AC</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-);
-
-const Stack = () => (
-  <section id="stack" className="sheet">
-    <SectionTitle
-      number="2"
-      sheet="A-200"
-      title="Materials schedule"
-      caption="EVERY MATERIAL TRACED TO WHERE IT WAS USED"
-    />
-    <div className="table-wrap card" tabIndex={0} role="region" aria-label="A-200 materials schedule">
-      <table className="t">
-        <thead>
-          <tr>
-            <th scope="col" style={{ width: "10%" }}>CODE</th>
-            <th scope="col" style={{ width: "34%" }}>MATERIAL</th>
-            <th scope="col" style={{ width: "20%" }}>TYPE</th>
-            <th scope="col" style={{ width: "36%" }}>USED IN</th>
-          </tr>
-        </thead>
-        <tbody>
-          {MATERIALS.map((row) => (
-            <tr key={row.code}>
-              <td>{row.code}</td>
-              <th scope="row">{row.name}</th>
-              <td>{row.type}</td>
-              <td>{row.usedIn}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </section>
-);
-
-const Record = () => {
-  const rows = useMemo(() => buildRecord(), []);
-  return (
-    <section id="record" className="sheet">
-      <SectionTitle
-        number="3"
-        sheet="A-300"
-        title="Record & specs"
-        caption="EXPERIENCE · EDUCATION · CERTIFICATES"
-      />
-      <div className="record-grid">
-        <ol className="record mono">
-          {rows.map((row) => (
-            <li key={row.code}>
-              <span className="record-code">{row.code}</span>
-              <span className="record-text">
-                <b>
-                  {row.href ? <External href={row.href}>{row.title} ↗</External> : row.title}
-                </b>
-                <span className="muted">{row.detail}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-        <div className="card general-notes">
-          <span className="notes-head mono">GENERAL NOTES</span>
-          {GENERAL_NOTES.map((note, index) => (
-            <p key={note}>
-              {index + 1}. {note}
-            </p>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
-
 const Contact = () => (
   <section id="contact" className="sheet contact">
     <div className="contact-main">
@@ -633,9 +361,9 @@ const DrawingSet = () => {
 
         <main id="main" tabIndex={-1}>
           <Cover typing={!reducedMotion} />
-          <Work />
-          <Stack />
-          <Record />
+          <WorkSheet />
+          <StackSheet />
+          <RecordSheet />
           <Contact />
         </main>
 

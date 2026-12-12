@@ -1,0 +1,72 @@
+/* A-100 selected work + A-110 revision history */
+.featured { position: relative; padding: 18px; margin-top: 8px; }
+.cloud-svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.cloud { fill: none; stroke: var(--red); stroke-width: 1.8; stroke-dasharray: 1; }
+.featured-card { position: relative; display: flex; flex-wrap: wrap; gap: 32px; padding: 28px; }
+.featured-visual { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.featured-text { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.featured-name { margin: 0; font-size: 44px; line-height: 1; }
+.featured-summary { margin: 0; font-size: 18px; line-height: 1.5; }
+.featured-text .btn { align-self: flex-start; padding: 12px 16px; }
+.featured-redline {
+  position: absolute; top: -26px; right: 40px; padding: 0 8px; font-size: 28px;
+  transform: rotate(-3deg); background: var(--paper);
+}
+
+.drawing-frame {
+  border: 1px solid var(--ink);
+  background: repeating-linear-gradient(45deg, var(--hatch1) 0 1px, var(--hatch2) 1px 10px);
+  color: var(--ink);
+}
+.drawing-frame.wide { aspect-ratio: 16 / 10; display: flex; align-items: center; }
+.drawing { display: block; width: 100%; height: auto; }
+.drawing path, .drawing circle { fill: none; stroke: currentColor; }
+.drawing .faint path { stroke: var(--rule); stroke-width: 0.6; }
+.drawing .ink { stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.drawing .dashed { stroke-dasharray: 4 3; }
+.drawing .label { font: 500 8px "IBM Plex Mono", monospace; letter-spacing: 0.08em; fill: var(--muted); }
+
+.details { display: flex; flex-wrap: wrap; gap: 24px; }
+.detail { flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; }
+.detail-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px;
+  border-bottom: 1px solid var(--ink); font-size: 11px; letter-spacing: 0.08em;
+}
+.detail .drawing-frame { border: 0; border-bottom: 1px solid var(--ink); aspect-ratio: 16 / 9; display: flex; align-items: center; }
+.detail .drawing-frame.schematic { background: transparent; justify-content: center; }
+.detail-body { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.detail-body p { margin: 0; font-size: 16px; line-height: 1.5; }
+.detail-name { margin: 0; font-size: 28px; }
+
+.flow {
+  padding: 28px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 8px; font-size: 12px; text-align: center;
+}
+.flow-box { padding: 10px 12px; border: 1.5px solid var(--ink); }
+.flow-box.solid { background: var(--field); }
+.flow-box.dashed { border-style: dashed; }
+.flow-box.gate { border-color: var(--red); color: var(--red); }
+.flow-box.filled { background: var(--ink); color: var(--paper); }
+.flow > span[aria-hidden] { animation: pulse 1.8s 4; }
+.flow > span:nth-child(4) { animation-delay: 0.3s; }
+.flow > span:nth-child(6) { animation-delay: 0.6s; }
+
+.revisions { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.rev-current { color: var(--red); font-weight: 600; }
+
+.cloud { animation: draw 2.2s 0.3s ease-in-out both; }
+.drawing .plotted { stroke-dasharray: 1; animation: draw 1.6s 0.4s ease-in-out both; }
+
+@supports (animation-timeline: view()) {
+  .cloud, .drawing .plotted {
+    animation: draw linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  .featured-card { padding: 18px; gap: 20px; }
+  .featured-name { font-size: 34px; }
+  .featured-redline { top: -20px; right: 16px; font-size: 22px; }
+}
