@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import profilePhoto from "../assets/pfp.png";
+import { useCallback, useRef, useState } from "react";
+import profilePhoto from "../assets/pfp.webp";
 import { RESUME } from "../constants/resume";
 import {
   CONTACT,
@@ -8,9 +8,8 @@ import {
   RFI_FALLBACK_PLACEHOLDER,
   RFI_PHRASES,
   TYPICAL_RFIS,
-  buildPortfolioContext,
 } from "../constants/drawingSet";
-import { fetchAskAiResponse, getMissingApiKeyError } from "./askAi";
+import { fetchAskAiResponse } from "./askAi";
 import {
   useCrosshair,
   useIstClock,
@@ -55,14 +54,13 @@ const Crosshair = ({ cross }) => {
   );
 };
 
-// "Request for information": a one-question form answered by Gemini.
+// "Request for information": a one-question form answered by Gemini through /api/ask.
 const useRfi = () => {
   const [answer, setAnswer] = useState(null);
   const [loading, setLoading] = useState(false);
   const history = useRef([]);
   // A ref, not the `loading` state, so two clicks in the same frame cannot both start a request.
   const inFlight = useRef(false);
-  const context = useMemo(() => buildPortfolioContext(), []);
 
   const ask = useCallback(
     async (rawQuestion) => {
@@ -73,26 +71,8 @@ const useRfi = () => {
       setLoading(true);
       setAnswer({ number, question, text: "", error: false });
 
-      const keyError = getMissingApiKeyError(import.meta.env.VITE_GEMINI_API_KEY);
-      if (keyError) {
-        setAnswer({
-          number,
-          question,
-          text: `The AI desk is offline right now. Email ${CONTACT.email} and I'll answer it myself.`,
-          error: true,
-        });
-        setLoading(false);
-        inFlight.current = false;
-        return;
-      }
-
       try {
-        const text = await fetchAskAiResponse(
-          import.meta.env.VITE_GEMINI_API_KEY,
-          question,
-          history.current,
-          context,
-        );
+        const text = await fetchAskAiResponse(question, history.current);
         history.current = [
           ...history.current,
           { role: "user", text: question },
@@ -103,7 +83,9 @@ const useRfi = () => {
         setAnswer({
           number,
           question,
-          text: `${error.message.replace(/[.!?]?$/, ".")} You can also email ${CONTACT.email}.`,
+          text: error.offline
+            ? `The AI desk is offline right now. Email ${CONTACT.email} and I'll answer it myself.`
+            : `${error.message.replace(/[.!?]?$/, ".")} You can also email ${CONTACT.email}.`,
           error: true,
         });
       } finally {
@@ -111,7 +93,7 @@ const useRfi = () => {
         inFlight.current = false;
       }
     },
-    [context],
+    [],
   );
 
   return { answer, loading, ask };
@@ -151,6 +133,7 @@ const RfiForm = ({ typing }) => {
             id="rfi"
             type="text"
             autoComplete="off"
+            maxLength={500}
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
             onFocus={() => setFocused(true)}

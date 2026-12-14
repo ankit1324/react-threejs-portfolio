@@ -1,8 +1,9 @@
 // Content for the "drawing set" home page (rev 2).
-// Experience, education and certificates come from ./index.js so there is one source of truth.
+// Experience, education and certificates come from ./record.js so there is one source of truth.
+// Imports carry .js extensions because the /api/ask function loads this file in Node.
 
-import { UPSTREAM_PRS } from "./openSource";
-import { education, experiences, extracurricular } from "./index";
+import { UPSTREAM_PRS } from "./openSource.js";
+import { education, experiences, extracurricular } from "./record.js";
 
 export const ISSUE = {
   rev: "2",
@@ -219,7 +220,7 @@ export const buildPortfolioContext = () => {
   );
 
   return [
-    "Ankit Chaudhary, software developer (React Native, full stack), based in Chandigarh, India.",
+    "Ankit Chaudhary, software engineer (React Native, full stack) at Paramotor Digital Technology, based in Chandigarh, India.",
     `Projects:\n- ${projects.join("\n- ")}`,
     `Stack:\n- ${stack.join("\n- ")}`,
     `Experience, education, certificates:\n- ${record.join("\n- ")}`,

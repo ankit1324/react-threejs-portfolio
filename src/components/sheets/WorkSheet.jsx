@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import architShot from "../../assets/work/archit.jpg";
-import claudeDelegateShot from "../../assets/work/claude-delegate.jpg";
-import cuewellShot from "../../assets/work/cuewell.jpg";
-import echoframeShot from "../../assets/work/echoframe.jpg";
-import gameToBrowserShot from "../../assets/work/game-to-browser.jpg";
+import architShot from "../../assets/work/archit.webp";
+import claudeDelegateShot from "../../assets/work/claude-delegate.webp";
+import cuewellShot from "../../assets/work/cuewell.webp";
+import echoframeShot from "../../assets/work/echoframe.webp";
+import gameToBrowserShot from "../../assets/work/game-to-browser.webp";
 import { DETAILS, FEATURED, ISSUE, REVISIONS } from "../../constants/drawingSet";
 import { External, RevTriangle, SectionTitle } from "./shared";
 import "./work.css";
