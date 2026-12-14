@@ -72,8 +72,8 @@ A stunning, interactive 3D portfolio built with React, Three.js, and Framer Moti
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js 16+ 
-- npm or pnpm
+- Node.js 18+ (the Ask AI function uses the built-in fetch)
+- npm (the repository's lockfile is package-lock.json)
 
 ### Installation
 
@@ -86,13 +86,9 @@ cd portfolio
 
 # Install dependencies
 npm install
-# or
-pnpm install
 
 # Start development server
 npm run dev
-# or
-pnpm dev
 ```
 
 ### Environment Variables
