@@ -46,17 +46,46 @@ const readJson = async (req) => {
   return raw ? JSON.parse(raw) : {};
 };
 
-// Browsers send Origin on POST. Refusing other sites keeps them from spending the key's quota;
-// requests with no Origin (curl, server to server) are let through.
+// Browsers send Origin on every POST, including same-origin fetches, so a request without one
+// did not come from the page. Matching it to the request's own host (not a fixed list) keeps
+// preview deployments and localhost working while refusing pages on other sites. Scripts can
+// forge both headers; the per-IP limit below and the key's own quota are the answer to those.
 const isSameOrigin = (req) => {
   const { origin } = req.headers;
-  if (!origin) return true;
+  if (!origin) return false;
   const host = req.headers["x-forwarded-host"] || req.headers.host;
   try {
     return new URL(origin).host === host;
   } catch {
     return false;
   }
+};
+
+// Best effort: each function instance counts questions per client IP. It stops one client
+// looping against a warm instance; the Gemini key's quota stays the hard cap across instances.
+const RATE_WINDOW_MS = 10 * 60_000;
+const RATE_MAX_QUESTIONS = 10;
+const recentQuestions = new Map(); // ip -> timestamps (ms) of questions inside the window
+
+// Vercel sets x-real-ip and overwrites any x-forwarded-for the client sends.
+const clientIp = (req) =>
+  req.headers["x-real-ip"] ||
+  String(req.headers["x-forwarded-for"] ?? "").split(",")[0].trim() ||
+  req.socket?.remoteAddress ||
+  "unknown";
+
+const isRateLimited = (ip, now = Date.now()) => {
+  const stamps = (recentQuestions.get(ip) ?? []).filter((time) => now - time < RATE_WINDOW_MS);
+  const limited = stamps.length >= RATE_MAX_QUESTIONS;
+  if (!limited) stamps.push(now);
+  recentQuestions.set(ip, stamps);
+  if (recentQuestions.size > 5_000) {
+    for (const [key, times] of recentQuestions) {
+      if (now - times[times.length - 1] >= RATE_WINDOW_MS) recentQuestions.delete(key);
+    }
+    if (recentQuestions.size > 5_000) recentQuestions.clear();
+  }
+  return limited;
 };
 
 // Earlier turns from the browser, as alternating user/model turns that end on a model reply.
@@ -92,7 +121,10 @@ const askGemini = async ({ apiKey, model, question, history }) => {
 
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(`Gemini ${response.status} ${data?.error?.status ?? ""}: ${data?.error?.message ?? "no error body"}`);
+    const error = new Error(`Gemini ${response.status} ${data?.error?.status ?? ""}: ${data?.error?.message ?? "no error body"}`);
+    // 429 means the key's quota (requests per minute or per day) is used up for now.
+    error.busy = response.status === 429;
+    throw error;
   }
   const answer = data?.candidates?.[0]?.content?.parts
     ?.map((part) => part.text ?? "")
@@ -128,6 +160,10 @@ export const handleAsk = async (req, res, env = process.env) => {
 
     const apiKey = env.GEMINI_API_KEY;
     if (!apiKey) return send(res, 503, { error: "The AI desk is offline right now." });
+    if (isRateLimited(clientIp(req))) {
+      res.setHeader("Retry-After", String(RATE_WINDOW_MS / 1000));
+      return send(res, 429, { error: "That's a lot of questions in a row. Try again in a few minutes." });
+    }
 
     const answer = await askGemini({
       apiKey,
@@ -140,6 +176,7 @@ export const handleAsk = async (req, res, env = process.env) => {
     // Details go to the function log; visitors get a plain sentence.
     console.error("[api/ask]", error?.message ?? error);
     if (res.headersSent) return res.end();
+    if (error?.busy) return send(res, 429, { error: "The AI desk is busy right now. Try again in a minute." });
     const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
     return send(res, timedOut ? 504 : 502, {
       error: timedOut ? "The AI desk took too long to answer." : "The AI desk couldn't answer just now.",
