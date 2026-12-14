@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import profilePhoto from "../assets/pfp.png";
+import profilePhoto from "../assets/pfp.webp";
 import { RESUME } from "../constants/resume";
 import {
   CONTACT,
