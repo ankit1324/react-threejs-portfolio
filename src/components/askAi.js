@@ -1,66 +1,37 @@
-// Gemini "Ask AI" helpers, kept out of the UI so they can be unit tested.
+// Browser side of Ask AI. The Gemini key, the prompt and the portfolio facts live in the
+// /api/ask function (api/_lib/ask.js), so nothing secret ships in the page.
 
-export const GEMINI_ENDPOINT =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
-export const askAiSystemPrompt = `
-You are Ankit Chaudhary's portfolio assistant.
-Respond in 3-5 concise sentences.
-Anchor replies to Ankit's strengths: React, React Native, TypeScript, Node.js, Three.js, AWS, and delivery-focused engineering.
-If asked about collaboration, suggest contacting through the portfolio contact section or LinkedIn.
-If information is not available in portfolio context, say that clearly and offer a practical next step.
-`;
+export const ASK_ENDPOINT = "/api/ask";
+const ASK_TIMEOUT_MS = 30_000;
 
-// `context` is optional portfolio facts placed after the system prompt.
-export const buildGeminiPrompt = (question, historyMessages = [], context = "") => {
-  const recentHistory = historyMessages
-    .slice(-8)
-    .map((message) => {
-      const speaker = message.role === "assistant" ? "Assistant" : "User";
-      return `${speaker}: ${message.text}`;
-    })
-    .join("\n\n");
+export class AskAiError extends Error {
+  constructor(message, { offline = false } = {}) {
+    super(message);
+    this.name = "AskAiError";
+    // True when the server has no Gemini key configured.
+    this.offline = offline;
+  }
+}
 
-  return `${askAiSystemPrompt}
-${context ? `\nPortfolio facts:\n${context}\n` : ""}
-${recentHistory ? `Conversation so far:\n${recentHistory}\n\n` : ""}User: ${question}
-Assistant:`;
-};
-
-export const fetchAskAiResponse = async (apiKey, question, historyMessages = [], context = "") => {
-  const response = await fetch(`${GEMINI_ENDPOINT}?key=${apiKey}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: buildGeminiPrompt(question, historyMessages, context) }],
-        },
-      ],
-      generationConfig: {
-        temperature: 0.6,
-        maxOutputTokens: 300,
-      },
-    }),
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.error?.message || "Unable to reach Gemini right now.");
+// `historyMessages` is [{ role: "user" | "assistant", text }], oldest first.
+export const fetchAskAiResponse = async (question, historyMessages = []) => {
+  let response;
+  try {
+    response = await fetch(ASK_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, history: historyMessages.slice(-8) }),
+      signal: typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(ASK_TIMEOUT_MS) : undefined,
+    });
+  } catch (error) {
+    throw new AskAiError(
+      error?.name === "TimeoutError" ? "The AI desk took too long to answer." : "Couldn't reach the AI desk.",
+    );
   }
 
-  const data = await response.json();
-  return (
-    data?.candidates?.[0]?.content?.parts
-      ?.map((part) => part.text)
-      .join("\n")
-      .trim() || "Gemini returned an empty response."
-  );
+  const data = await response.json().catch(() => null);
+  if (response.ok && typeof data?.answer === "string" && data.answer) return data.answer;
+  throw new AskAiError(data?.error || "The AI desk couldn't answer just now.", {
+    offline: response.status === 503,
+  });
 };
-
-export const MISSING_API_KEY_MESSAGE =
-  "AI key missing. Add VITE_GEMINI_API_KEY to your .env file.";
-
-// Returns the user-facing error when no API key is configured, otherwise null.
-export const getMissingApiKeyError = (apiKey) =>
-  apiKey ? null : MISSING_API_KEY_MESSAGE;

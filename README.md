@@ -97,11 +97,18 @@ pnpm dev
 
 ### Environment Variables
 
-Create a `.env` file in the root directory:
+The Ask AI form calls `/api/ask`, a Vercel function (`api/ask.js`) that holds the Gemini key on the
+server. Set these in the Vercel project's environment variables, and for local work in a `.env` file
+in the root directory (git-ignored):
 
 ```env
-VITE_GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_API_KEY=your_gemini_api_key_here
+# Optional, defaults to gemini-2.5-flash
+GEMINI_MODEL=gemini-2.5-flash
 ```
+
+Do not prefix them with `VITE_`: Vite copies `VITE_` variables into the browser bundle.
+`npm run dev` and `npm run preview` serve `/api/ask` locally through a small plugin in `vite.config.js`.
 
 ## 📦 Build
 
