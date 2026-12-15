@@ -99,8 +99,8 @@ in the root directory (git-ignored):
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
-# Optional, defaults to gemini-2.5-flash
-GEMINI_MODEL=gemini-2.5-flash
+# Optional, defaults to gemini-3.5-flash-lite
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Do not prefix them with `VITE_`: Vite copies `VITE_` variables into the browser bundle.

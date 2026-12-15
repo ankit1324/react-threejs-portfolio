@@ -5,7 +5,9 @@
 
 import { buildPortfolioContext } from "../../src/constants/drawingSet.js";
 
-const DEFAULT_MODEL = "gemini-2.5-flash";
+// gemini-2.5-flash is closed to new API keys (404 "no longer available to new users").
+// 3.5 Flash-Lite is GA until at least July 2027 and thinks minimally by default.
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 const GEMINI_TIMEOUT_MS = 20_000;
 export const MAX_QUESTION_LENGTH = 500;
@@ -104,8 +106,10 @@ const toGeminiHistory = (history) => {
 };
 
 const askGemini = async ({ apiKey, model, question, history }) => {
-  const generationConfig = { temperature: 0.6, maxOutputTokens: 400 };
-  // 2.5 Flash models think by default, and thinking tokens come out of maxOutputTokens.
+  // The prompt keeps answers to a few sentences; the cap leaves room for models that think,
+  // since thinking tokens count against maxOutputTokens.
+  const generationConfig = { temperature: 0.6, maxOutputTokens: 1024 };
+  // 2.5 Flash models think by default; switch it off if GEMINI_MODEL picks one of them.
   if (/^gemini-2\.5-flash/.test(model)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
 
   const response = await fetch(`${GEMINI_URL}/${encodeURIComponent(model)}:generateContent`, {
